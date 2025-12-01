@@ -1,5 +1,9 @@
 CKPT_PATH=$1
 NUM_GPU=$2
+# Define the variable using parameter expansion:
+# ${3} is the first positional argument.
+# :- means "if the parameter is unset or null, use this word as a substitute."
+NUSCENES_VERSION=${3:-"v1.0-mini"}
 
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 CKPT_PATH_CLEAN=$(basename ${CKPT_PATH})
@@ -18,6 +22,7 @@ echo "----------------------------------------" | tee -a ${EVAL_LOG_FILE}
 
 echo ">>> Inference ${CKPT_PATH}" | tee -a ${EVAL_LOG_FILE}
 
+echo "    >>> evaluating using nuScenes version: ${NUSCENES_VERSION}"
 PLAN_CONV_PATH="${LOG_RESULT_DIR}/results/plan_conv.json"
 
     # -m debugpy --listen 6000 --wait-for-client \
@@ -28,6 +33,7 @@ torchrun --nproc_per_node=${NUM_GPU} \
     --bf16 \
     --model-path ${CKPT_PATH} \
     --output ${PLAN_CONV_PATH} \
+    --version ${NUSCENES_VERSION} \
     2>&1 | tee -a ${EVAL_LOG_FILE}
 
 echo ">>> Evaluating ${PLAN_CONV_PATH}..." | tee -a ${EVAL_LOG_FILE}
